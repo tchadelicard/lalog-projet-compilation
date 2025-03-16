@@ -6,7 +6,6 @@ print_string ("File "^file^" is being treated!\n");
 try
   let input_file = open_in file in
   let lexbuf = Lexing.from_channel input_file in
-  Location.init lexbuf file;
   Lexer.examine_all lexbuf;
   print_newline ();
   close_in (input_file)

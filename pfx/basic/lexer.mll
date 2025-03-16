@@ -25,9 +25,10 @@
     | REM -> print_string "REM"
     | EOF -> print_string "EOF"
 
-  let mk_int nb =
+  let mk_int nb loc =
     try INT (int_of_string nb)
-    with Failure _ -> failwith (Printf.sprintf "Illegal integer '%s': " nb)
+    with Failure _ ->
+      raise (Location.Error ((Printf.sprintf "Illegal integer '%s': " nb), loc))
 }
 
 let newline = (['\n' '\r'] | "\r\n")
@@ -45,7 +46,7 @@ rule token = parse
   (* comments *)
   | "--" not_newline_char*  { token lexbuf }
   (* integers *)
-  | '-'? digit+ as nb       { mk_int nb }
+  | '-'? digit+ as nb       { mk_int nb (Location.curr lexbuf) }
   (* commands  *)
   | "push"                  { PUSH }
   | "pop"                   { POP }
@@ -56,7 +57,7 @@ rule token = parse
   | "div"                   { DIV }
   | "rem"                   { REM }
   (* illegal characters *)
-  | _ as c                  { raise (Location.Error ((Printf.sprintf "Illegal character '%c'" c), (Location.curr lexbuf))) }
+  | _ as c  { raise (Location.Error(Printf.sprintf "Illegal character '%c': " c, Location.curr lexbuf)) }
 {
   let rec examine_all lexbuf =
     let result = token lexbuf in
