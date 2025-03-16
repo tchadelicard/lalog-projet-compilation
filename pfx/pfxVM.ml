@@ -12,4 +12,4 @@ try
 with Sys_error _ ->
   print_endline ("Can't find file '" ^ file ^ "'")
 
-let _ = Arg.parse [] Lexer.compile ""
+let _ = Arg.parse [] compile ""
