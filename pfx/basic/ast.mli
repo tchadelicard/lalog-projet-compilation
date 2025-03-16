@@ -9,8 +9,11 @@ type command =
   | Div
   | Rem
 
+(* The type for the list of commands *)
+type commands = command list
+
 (* The type for programs *)
-type program = int * command list
+type program = int * commands
 
 (* Converting a command to a string for printing *)
 val string_of_command : command -> string

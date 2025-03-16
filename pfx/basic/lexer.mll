@@ -1,29 +1,6 @@
 {
+  open Parser
   open Utils
-
-  type token =
-    | INT of int
-    | PUSH
-    | POP
-    | SWAP
-    | ADD
-    | SUB
-    | MUL
-    | DIV
-    | REM
-    | EOF
-
-  let print_token = function
-    | INT n -> print_int n
-    | PUSH -> print_string "PUSH"
-    | POP -> print_string "POP"
-    | SWAP -> print_string "SWAP"
-    | ADD -> print_string "ADD"
-    | SUB -> print_string "SUB"
-    | MUL -> print_string "MUL"
-    | DIV -> print_string "DIV"
-    | REM -> print_string "REM"
-    | EOF -> print_string "EOF"
 
   let mk_int nb loc =
     try INT (int_of_string nb)
@@ -58,12 +35,3 @@ rule token = parse
   | "rem"                   { REM }
   (* illegal characters *)
   | _ as c  { raise (Location.Error(Printf.sprintf "Illegal character '%c': " c, Location.curr lexbuf)) }
-{
-  let rec examine_all lexbuf =
-    let result = token lexbuf in
-    print_token result;
-    print_string " ";
-    match result with
-    | EOF -> ()
-    | _   -> examine_all lexbuf
-}

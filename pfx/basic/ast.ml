@@ -8,9 +8,11 @@ type command =
   | Div
   | Rem
 
-type program = int * command list
 
 (* add here all useful functions and types  related to the AST: for instance  string_of_ functions *)
+type commands = command list
+
+type program = int * commands
 
 let string_of_command = function
   | Push(x) -> "Push " ^ string_of_int x
