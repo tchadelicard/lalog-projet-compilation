@@ -20,14 +20,14 @@ let step state =
   | Pop :: q, _ :: stack -> Ok (q, stack)
   | Swap :: q, x :: y :: stack -> Ok (q, y :: x :: stack)
   | Add :: q, x :: y :: stack -> Ok (q, (x + y) :: stack)
-  | Sub :: q, x :: y :: stack -> Ok (q, (x - y) :: stack)
+  | Sub :: q, x :: y :: stack -> Ok (q, (y - x) :: stack)
   | Mul :: q, x :: y :: stack -> Ok (q, (x * y) :: stack)
-  | Div :: q, x :: y :: stack when y <> 0 -> Ok (q, (x / y) :: stack)
-  | Rem :: q, x :: y :: stack when x <> 0 -> Ok (q, (x mod y) :: stack)
+  | Div :: q, x :: y :: stack when x <> 0 -> Ok (q, (y / x) :: stack)
+  | Rem :: q, x :: y :: stack when x <> 0 -> Ok (q, (y mod x) :: stack)
 
   (* Error cases *)
-  | Div :: _, _ :: y :: _ when y = 0 -> error "Division by zero"
-  | Rem :: _, _ :: y :: _ when y = 0 -> error "Remainder by zero"
+  | Div :: _, x :: _ :: _ when x = 0 -> error "Division by zero"
+  | Rem :: _, x :: _ :: _ when x = 0 -> error "Remainder by zero"
 
   (* Not enough arguments *)
   | (Pop | Swap | Add | Sub | Mul | Div | Rem) :: _, [] -> error "The stack is empty"
