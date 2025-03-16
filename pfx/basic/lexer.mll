@@ -1,4 +1,6 @@
 {
+  open Utils
+
   type token =
     | INT of int
     | PUSH
@@ -35,7 +37,7 @@ let digit = ['0'-'9']
 
 rule token = parse
   (* newlines *)
-  | newline                 { token lexbuf }
+  | newline                 { Location.incr_line lexbuf; token lexbuf }
   (* blanks *)
   | blank +                 { token lexbuf }
   (* end of file *)
@@ -54,7 +56,7 @@ rule token = parse
   | "div"                   { DIV }
   | "rem"                   { REM }
   (* illegal characters *)
-  | _ as c                  { failwith (Printf.sprintf "Illegal character '%c': " c) }
+  | _ as c                  { raise (Location.Error ((Printf.sprintf "Illegal character '%c'" c), (Location.curr lexbuf))) }
 {
   let rec examine_all lexbuf =
     let result = token lexbuf in
