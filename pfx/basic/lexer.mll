@@ -35,24 +35,24 @@ let digit = ['0'-'9']
 
 rule token = parse
   (* newlines *)
-  | newline { token lexbuf }
+  | newline                 { token lexbuf }
   (* blanks *)
-  | blank + { token lexbuf }
+  | blank +                 { token lexbuf }
   (* end of file *)
-  | eof      { EOF }
+  | eof                     { EOF }
   (* comments *)
   | "--" not_newline_char*  { token lexbuf }
   (* integers *)
-  | digit+ as nb           { mk_int nb }
+  | '-'? digit+ as nb       { mk_int nb }
   (* commands  *)
-  | "push"                { PUSH }
-  | "pop"                 { POP }
-  | "swap"                { SWAP }
-  | "add"                 { ADD }
-  | "sub"                 { SUB }
-  | "mul"                 { MUL }
-  | "div"                 { DIV }
-  | "rem"                 { REM }
+  | "push"                  { PUSH }
+  | "pop"                   { POP }
+  | "swap"                  { SWAP }
+  | "add"                   { ADD }
+  | "sub"                   { SUB }
+  | "mul"                   { MUL }
+  | "div"                   { DIV }
+  | "rem"                   { REM }
   (* illegal characters *)
   | _ as c                  { failwith (Printf.sprintf "Illegal character '%c': " c) }
 {
