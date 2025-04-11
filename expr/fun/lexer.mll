@@ -37,6 +37,10 @@ rule token = parse
   (* For function support *)
   | "fun"    { FUN }
   | "->"     { RA }
+  (* For let support *)
+  | "let"    { LET }
+  | "="      { EQUAL }
+  | "in"     { IN }
   (* identifiers *)
   | ident as id { IDENT id }
   (* illegal characters *)
