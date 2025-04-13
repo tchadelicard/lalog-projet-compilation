@@ -10,6 +10,7 @@ type command =
   | Seq of commands
   | Exec
   | Get
+  | Append
 
 and commands = command list
 
@@ -24,9 +25,10 @@ let rec string_of_command = function
   | Mul -> "mul"
   | Div -> "div"
   | Rem -> "rem"
-  | Seq(cmds) -> "seq " ^ string_of_commands cmds
+  | Seq(cmds) -> "seq " ^ string_of_commands cmds ^ " endseq"
   | Exec -> "exec"
   | Get -> "get"
+  | Append -> "append"
 and string_of_commands cmds =
   let rec aux = function
     | [] -> ""

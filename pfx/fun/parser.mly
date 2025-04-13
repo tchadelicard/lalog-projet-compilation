@@ -8,7 +8,7 @@
  **************)
 
 (* enter tokens here, they should begin with %token *)
-%token EOF PUSH POP SWAP ADD SUB MUL DIV REM SEQ EXEC GET
+%token EOF PUSH POP SWAP ADD SUB MUL DIV REM SEQ EXEC GET APPEND ENDSEQ
 %token <int> INT
 
 (******************************
@@ -19,6 +19,7 @@
 %start <Ast.program> program
 %type <Ast.commands> commands
 %type <Ast.command> command
+%type <Ast.commands> sequence
 
 %%
 
@@ -40,29 +41,18 @@ command:
   | PUSH i=INT { Push i }
   | POP { Pop }
   | SWAP { Swap }
-  | ADD { Add }
-  | SUB { Sub }
-  | MUL { Mul }
-  | DIV { Div }
-  | REM { Rem }
-  | SEQ cmds=sequence_commands { Seq cmds }
+  | GET { Get }
+  | SEQ cmds=sequence ENDSEQ { Seq cmds }
   | EXEC { Exec }
-  | GET { Get }
-
-sequence_commands:
-  | cmds=sequence_commands cmd=sequence_command { cmds @ [cmd] }
-  | cmd=sequence_command { [cmd] }
-
-sequence_command:
-  | PUSH i=INT { Push i }
-  | POP { Pop }
-  | SWAP { Swap }
+  | APPEND { Append }
   | ADD { Add }
   | SUB { Sub }
   | MUL { Mul }
   | DIV { Div }
   | REM { Rem }
-  | SEQ cmds=sequence_commands { Seq cmds }
-  | GET { Get }
+
+sequence:
+  | cmd=command { [cmd] }
+  | cmd=command cmds=sequence { cmd :: cmds }
 
 %%

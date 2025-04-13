@@ -1,6 +1,7 @@
 {
   open Parser
   open Utils
+  exception Error of string
 
   let mk_int nb loc =
     try INT (int_of_string nb)
@@ -36,5 +37,7 @@ rule token = parse
   | "seq"                   { SEQ }
   | "exec"                  { EXEC }
   | "get"                   { GET }
+  | "append"                { APPEND }
+  | "endseq"                { ENDSEQ }
   (* illegal characters *)
-  | _ as c  { raise (Location.Error(Printf.sprintf "Illegal character '%c': " c, Location.curr lexbuf)) }
+  | _ as c  { raise (Error (Printf.sprintf "Illegal character '%c': " c)) }

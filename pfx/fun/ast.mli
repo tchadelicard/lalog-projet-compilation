@@ -11,6 +11,7 @@ type command =
   | Seq of commands
   | Exec
   | Get
+  | Append
 
 (* The type for the list of commands *)
 and commands = command list

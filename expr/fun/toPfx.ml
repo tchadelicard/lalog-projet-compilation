@@ -10,11 +10,26 @@ let generate expr =
          | Some i -> [Push i; Get]
          | None -> failwith ("Unbound variable: " ^ x))
 
-    | Binop(Badd, e1, e2) -> aux env e1 @ aux env e2 @ [Add]
-    | Binop(Bsub, e1, e2) -> aux env e1 @ aux env e2 @ [Sub]
-    | Binop(Bmul, e1, e2) -> aux env e1 @ aux env e2 @ [Mul]
-    | Binop(Bdiv, e1, e2) -> aux env e1 @ aux env e2 @ [Div]
-    | Binop(Bmod, e1, e2) -> aux env e1 @ aux env e2 @ [Rem]
+    | Binop(Badd, e1, e2) -> 
+        let e1_code = aux env e1 in
+        let e2_code = aux (List.map (fun (v, i) -> (v, i + 1)) env) e2 in
+        e1_code @ e2_code @ [Add]
+    | Binop(Bsub, e1, e2) -> 
+        let e2_code = aux env e2 in
+        let e1_code = aux (List.map (fun (v, i) -> (v, i + 1)) env) e1 in
+        e2_code @ e1_code @ [Sub]
+    | Binop(Bmul, e1, e2) -> 
+        let e1_code = aux env e1 in
+        let e2_code = aux (List.map (fun (v, i) -> (v, i + 1)) env) e2 in
+        e1_code @ e2_code @ [Mul]
+    | Binop(Bdiv, e1, e2) -> 
+        let e1_code = aux env e1 in
+        let e2_code = aux (List.map (fun (v, i) -> (v, i + 1)) env) e2 in
+        e1_code @ e2_code @ [Div]
+    | Binop(Bmod, e1, e2) -> 
+        let e1_code = aux env e1 in
+        let e2_code = aux (List.map (fun (v, i) -> (v, i + 1)) env) e2 in
+        e1_code @ e2_code @ [Rem]
     | Uminus e -> [Push 0] @ aux env e @ [Sub]
 
     | Fun (x, body) ->
@@ -24,7 +39,7 @@ let generate expr =
 
     | App (e1, e2) ->
         let compiled_arg = aux env e2 in
-        let compiled_fun = aux env e1 in
+        let compiled_fun = aux (List.map (fun (v, i) -> (v, i + 1)) env) e1 in
         compiled_arg @ compiled_fun @ [Exec]
   in
   aux [] expr

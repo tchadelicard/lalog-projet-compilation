@@ -1,0 +1,9 @@
+0
+seq push 0 add
+push 12
+append
+exec
+seq push 0 add sub
+push 8
+append
+exec

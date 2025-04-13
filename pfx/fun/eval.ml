@@ -55,6 +55,16 @@ let step state =
   | Exec :: _, Int(_) :: _ -> error "Cannot execute Int element"
   | Exec :: q, Commands(cmds) :: stack -> Ok (cmds @ q, stack)
 
+  (* Append operation *)
+  | Append :: _, [] -> error "Cannot append to empty stack"
+  | Append :: _, [_] -> error "Cannot append to single element"
+  | Append :: _, Int(_) :: Int(_) :: _ -> error "Cannot append to Int element"
+  | Append :: _, Commands(_) :: Int(_) :: _ -> error "Cannot append Commands to Int element"
+  | Append :: q, Int(x) :: Commands(cmds) :: stack ->
+      Ok (q, Commands([Push x] @ cmds) :: stack)
+  | Append :: q, Commands(cmds1) :: Commands(cmds2) :: stack ->
+      Ok (q, Commands(cmds1 @ cmds2) :: stack)
+
   (* Get operation *)
   | Get :: _, [] -> error "Cannot get with empty stack"
   | Get :: _, Commands(_) :: _ -> error "Cannot get with Commands element"
@@ -66,12 +76,14 @@ let step state =
       | None -> error "Index out of bounds"
       | Some v -> Ok (q, v :: stack)
 
+
 let eval_program (numargs, cmds) args =
   let rec execute = function
     | [], []    -> Ok None
     | [], v::_  -> Ok (Some v)
     | state ->
        begin
+         printf "State: %s\n" (string_of_state state);
          match step state with
          | Ok s    -> execute s
          | Error e -> Error e
