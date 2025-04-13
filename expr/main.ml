@@ -13,7 +13,9 @@ let parse_eval file =
       try
         let expr_prog = Parser.expression Lexer.token lexbuf in
         let result = Eval.eval [] expr_prog in
-        Printf.printf "%s = %i\n" (Ast.string_of_expr expr_prog) result
+        match result with
+        | Eval.VInt n -> Printf.printf "%s = %i\n" (Ast.string_of_expr expr_prog) n
+        | Eval.VClosure _ -> Printf.printf "%s = <function>\n" (Ast.string_of_expr expr_prog)
       with
       | Parser.Error ->
          print_string "Syntax error: ";
